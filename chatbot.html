@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>FitBot – Your Personal Fitness Chat Assistant</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e9f0f5 0%, #d9e2ec 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    /* Main chatbot container */
+    .chatbot-container {
+      max-width: 750px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* Header area */
+    .chat-header {
+      background: #1e2f3e;
+      color: white;
+      padding: 1.25rem 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1px solid #2c4258;
+    }
+
+    .chat-header h1 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .chat-header p {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-left: auto;
+    }
+
+    .bot-icon {
+      background: #2ecc71;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 30px;
+      font-size: 1.6rem;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Chat messages area */
+    .chat-messages {
+      background: #f8fafc;
+      height: 440px;
+      overflow-y: auto;
+      padding: 1.2rem 1.2rem 0.5rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      scroll-behavior: smooth;
+    }
+
+    /* Message bubbles */
+    .message {
+      display: flex;
+      max-width: 85%;
+      animation: fadeSlideUp 0.25s ease-out;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      justify-content: flex-end;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 0.7rem 1.1rem;
+      border-radius: 1.5rem;
+      line-height: 1.4;
+      font-size: 0.95rem;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+    }
+
+    .user .bubble {
+      background: #2ecc71;
+      color: #0a2b1a;
+      border-bottom-right-radius: 0.25rem;
+      font-weight: 500;
+    }
+
+    .bot .bubble {
+      background: white;
+      border: 1px solid #e2e8f0;
+      color: #1e2f3e;
+      border-bottom-left-radius: 0.25rem;
+    }
+
+    /* Quick questions panel (pre-built) */
+    .quick-questions {
+      background: #ffffff;
+      border-top: 1px solid #e9edf2;
+      border-bottom: 1px solid #e9edf2;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5b7a9a;
+      background: #eff3f8;
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+    }
+
+    .q-btn {
+      background: #f1f5f9;
+      border: none;
+      padding: 0.5rem 1.1rem;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1e3a5f;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .q-btn:hover {
+      background: #e2eaf3;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+    }
+
+    .q-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Input area */
+    .chat-input-area {
+      background: #ffffff;
+      padding: 1rem 1.2rem 1.3rem 1.2rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border: 1px solid #cfdfed;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      outline: none;
+      transition: all 0.2s;
+      background: #ffffff;
+    }
+
+    .chat-input-area input:focus {
+      border-color: #2ecc71;
+      box-shadow: 0 0 0 2px rgba(46, 204, 113, 0.2);
+    }
+
+    .chat-input-area button {
+      background: #1e2f3e;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.7rem 1.4rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .chat-input-area button:hover {
+      background: #2c4258;
+      transform: scale(0.97);
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      background: #ffffff;
+      border-radius: 1.5rem;
+      width: fit-content;
+      border: 1px solid #e2e8f0;
+    }
+
+    .typing-indicator span {
+      width: 7px;
+      height: 7px;
+      background: #9aaebf;
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    .typing-indicator span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes blink {
+      0%, 60%, 100% { opacity: 0.3; transform: translateY(0);}
+      30% { opacity: 1; transform: translateY(-3px);}
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* scrollbar */
+    .chat-messages::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-messages::-webkit-scrollbar-track {
+      background: #eef2f6;
+      border-radius: 10px;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: #b9cfdf;
+      border-radius: 10px;
+    }
+
+    footer {
+      font-size: 0.65rem;
+      text-align: center;
+      background: #f8fafc;
+      padding: 0.5rem;
+      color: #6c8dae;
+      border-top: 1px solid #eef2f6;
+    }
+  </style>
+</head>
+<body>
+<div class="chatbot-container">
+  <div class="chat-header">
+    <div class="bot-icon">💪</div>
+    <h1>FitBot</h1>
+    <p>AI fitness coach</p>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <!-- Initial bot greeting -->
+    <div class="message bot">
+      <div class="bubble">
+        👋 Hey there! I'm FitBot, your virtual fitness companion. <br>
+        Ask me anything about workouts, nutrition, or wellness!<br>
+        <span style="font-size:0.8rem; opacity:0.7;">💡 Try the quick questions below 👇</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pre-built quick questions section -->
+  <div class="quick-questions">
+    <span class="section-label">⚡ QUICK PICKS</span>
+    <button class="q-btn" data-question="How to lose belly fat?">🧘 How to lose belly fat?</button>
+    <button class="q-btn" data-question="Best protein sources?">🥩 Best protein sources?</button>
+    <button class="q-btn" data-question="Home workout routine?">🏠 Home workout routine?</button>
+    <button class="q-btn" data-question="Post-workout meal?">🍌 Post-workout meal?</button>
+    <button class="q-btn" data-question="How to stay motivated?">🔥 Stay motivated?</button>
+  </div>
+
+  <div class="chat-input-area">
+    <input type="text" id="userInput" placeholder="Type your fitness question..." autocomplete="off">
+    <button id="sendBtn">Send ➤</button>
+  </div>
+  <footer>💡 FitBot provides general fitness info — always consult a pro for medical advice.</footer>
+</div>
+
+<script>
+  // -------- Fitness knowledge base (smart responses) ----------
+  // This is the core logic that maps user questions to helpful answers.
+  // Also handles variations using keyword matching.
+  
+  function getBotResponse(userMessage) {
+    let msg = userMessage.toLowerCase().trim();
+    
+    // ----- Pre-defined answers for common fitness topics -----
+    if (msg.includes("belly fat") || msg.includes("lose belly") || msg.includes("stomach fat")) {
+      return "🎯 To lose belly fat: combine a calorie deficit, high-fiber foods, strength training (especially compound moves), and cardio. Spot reduction is a myth! Aim for full-body workouts + core stability exercises like planks. Consistency & sleep matter too!";
+    }
+    
+    if (msg.includes("protein source") || msg.includes("best protein") || msg.includes("high protein food")) {
+      return "🍗 Best protein sources: lean chicken, turkey, eggs, Greek yogurt, cottage cheese, tofu, lentils, chickpeas, quinoa, and quality whey/plant protein powders. Aim for 1.6–2.2g protein per kg of body weight daily!";
+    }
+    
+    if (msg.includes("home workout") || msg.includes("workout at home") || msg.includes("no equipment")) {
+      return "🏋️‍♂️ Home workout routine (no gear): 3 sets each → 12 squats, 10 push-ups, 12 lunges each leg, 30-sec plank, 10 glute bridges, 15 jumping jacks. Rest 45s between rounds. Do 3–4 rounds, 4x/week. Add resistance bands for extra challenge!";
+    }
+    
+    if (msg.includes("post-workout meal") || msg.includes("after workout") || msg.includes("post workout meal")) {
+      return "🥑 Post-workout meal within 45min: protein + carbs to refuel & repair. Examples: protein shake + banana, Greek yogurt with berries, grilled chicken + sweet potato, or tuna on whole grain. Hydrate well!";
+    }
+    
+    if (msg.includes("motivation") || msg.includes("stay motivated") || msg.includes("motivated to exercise")) {
+      return "🔥 Motivation tips: set small achievable goals, track progress, find a workout buddy, mix up routines to avoid boredom, reward consistency, and remember your 'why'. Even 10 minutes is better than zero! 💪";
+    }
+    
+    if (msg.includes("weight loss") || msg.includes("lose weight") || msg.includes("fat loss")) {
+      return "⚖️ Sustainable weight loss: calorie deficit (300-500 below maintenance), high protein & fiber, strength training 3-4x/week, daily NEAT (walk 8-10k steps), good sleep. Avoid extreme diets — slow & steady wins!";
+    }
+    
+    if (msg.includes("gain muscle") || msg.includes("muscle building") || msg.includes("bulk up")) {
+      return "💪 Muscle gain: progressive overload (increase weight/reps), eat in a slight calorie surplus, 1.6-2.2g protein/kg, compound lifts (squat, deadlift, bench, rows), 7-9h sleep. Patience is key — muscles grow during rest!";
+    }
+    
+    if (msg.includes("cardio") || msg.includes("cardio workout") || msg.includes("running") || msg.includes("cycling")) {
+      return "🏃 Cardio benefits heart & burns calories. Try 150 min moderate or 75 min vigorous weekly. Mix LISS (walking, jogging) with HIIT (sprints, burpees). Great for endurance and mood boost!";
+    }
+    
+    if (msg.includes("stretch") || msg.includes("flexibility") || msg.includes("mobility")) {
+      return "🧘‍♀️ Stretching & mobility: dynamic stretches pre-workout (leg swings, arm circles), static post-workout (hold 20-30s). Daily mobility routines prevent injury. Try yoga or simple foam rolling!";
+    }
+    
+    if (msg.includes("water") || msg.includes("hydration")) {
+      return "💧 Hydration: drink ~2-3L water daily, more if active. Water regulates body temp & joints. Tip: add lemon or cucumber for flavor, and monitor urine color (pale yellow = good).";
+    }
+    
+    if (msg.includes("sleep") || msg.includes("recovery")) {
+      return "😴 Recovery & sleep: 7-9 hours boosts muscle repair, hormone balance & motivation. Prioritize dark/cool room, limit screens before bed. Active recovery like walking also helps.";
+    }
+    
+    if (msg.includes("hello") || msg.includes("hi") || msg.includes("hey") || msg.includes("greetings")) {
+      return "👋 Hey! Ready to crush your fitness goals? Ask me about workouts, nutrition, or motivation!";
+    }
+    
+    if (msg.includes("thank") || msg.includes("thanks") || msg.includes("appreciate")) {
+      return "❤️ You're welcome! Keep showing up — every step counts. Anything else fitness-related?";
+    }
+    
+    // Default fallback (friendly & encouraging)
+    return "🤔 I'm still learning! You could ask me: 'How to lose belly fat?', 'Home workout routine?', 'Best protein sources?', or 'Post-workout meal?' — or click the quick questions above. Let's get fit together! 💪";
+  }
+  
+  // ---------- DOM Elements ----------
+  const messagesContainer = document.getElementById('chatMessages');
+  const userInputField = document.getElementById('userInput');
+  const sendButton = document.getElementById('sendBtn');
+  
+  // Helper: Scroll to bottom of messages
+  function scrollToBottom() {
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+  
+  // Helper: Add a message to the chat (type: 'user' or 'bot')
+  function addMessage(text, sender) {
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message', sender);
+    const bubble = document.createElement('div');
+    bubble.classList.add('bubble');
+    bubble.innerHTML = text;  // allow simple HTML like <br> or emojis (safe content)
+    messageDiv.appendChild(bubble);
+    messagesContainer.appendChild(messageDiv);
+    scrollToBottom();
+  }
+  
+  // Show typing indicator and then respond after short delay (more natural)
+  async function showBotTypingAndRespond(userMessage) {
+    // Create typing indicator element
+    const typingDiv = document.createElement('div');
+    typingDiv.classList.add('message', 'bot');
+    const typingBubble = document.createElement('div');
+    typingBubble.classList.add('typing-indicator');
+    typingBubble.innerHTML = `<span></span><span></span><span></span>`;
+    typingDiv.appendChild(typingBubble);
+    messagesContainer.appendChild(typingDiv);
+    scrollToBottom();
+    
+    // Simulate "thinking" for realistic feel (300-600ms)
+    await new Promise(resolve => setTimeout(resolve, 450 + Math.random() * 200));
+    
+    // Remove typing indicator
+    messagesContainer.removeChild(typingDiv);
+    
+    // Get response from knowledge base
+    const botReply = getBotResponse(userMessage);
+    addMessage(botReply, 'bot');
+  }
+  
+  // Core function to process user input (both from input field or pre-built buttons)
+  async function processUserMessage(rawMessage) {
+    if (!rawMessage || rawMessage.trim() === "") return;
+    
+    const userText = rawMessage.trim();
+    // Add user message to chat
+    addMessage(userText, 'user');
+    userInputField.value = '';   // clear input
+    
+    // Show bot typing + respond
+    await showBotTypingAndRespond(userText);
+  }
+  
+  // Event: send button click
+  sendButton.addEventListener('click', () => {
+    const message = userInputField.value;
+    if (message.trim() !== "") {
+      processUserMessage(message);
+    }
+  });
+  
+  // Event: Enter key in input field
+  userInputField.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const message = userInputField.value;
+      if (message.trim() !== "") {
+        processUserMessage(message);
+      }
+    }
+  });
+  
+  // ---------- Pre-built Buttons logic (quick questions) ----------
+  const allQuickButtons = document.querySelectorAll('.q-btn');
+  allQuickButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const questionText = btn.getAttribute('data-question');
+      if (questionText && questionText.trim() !== "") {
+        processUserMessage(questionText);
+      }
+    });
+  });
+  
+  // Optional: Add a welcome re-prompt after a few seconds? Already greeted. 
+  // But also maybe after page load we set focus to input.
+  window.addEventListener('load', () => {
+    userInputField.focus();
+    // Extra: small style improvement - scroll initial message into view
+    scrollToBottom();
+  });
+  
+  // Provide additional pre-built Q&A that covers some corner cases
+  // Already handled via knowledge base. For advanced scenarios we could extend.
+  // The bot also supports dynamic questions like "what's a good warmup?" etc.
+  // Enhance keyword mapping further for user satisfaction:
+  // I'll add a few extra pattern recognitions into the getBotResponse without breaking existing.
+  // (We can keep inside getBotResponse already, but I'll append some extra synonyms after default)
+  // Actually we can safely replace the existing function to be even more comprehensive without repetition.
+  // Because the code is already robust. BUT I want to ensure that if someone asks about "diet" or "meal prep", 
+  // we have answer. Let's expand the knowledge base INSIDE the getBotResponse function a bit more 
+  // (by merging extra checks) without rewriting whole function. I'll improve it:
+  
+  // Override getBotResponse with enhanced version (replaces previous, but keep same structure + add more)
+  // Since function is already defined, we can replace it but to avoid confusion: 
+  // I'll just upgrade it now. This is final JS execution, so we can override with more complete version.
+  // But careful: previous version already defined. I will redefine function to include more topics.
+  // This is fully allowed. I'll keep all previous answers but add more synonyms & topics.
+  
+  window.getBotResponse = getBotResponse; // store old just for reference, but we override.
+  // Define new improved version:
+  const originalResponse = getBotResponse; // but we'll replace with expanded one.
+  
+  // Enhanced knowledge base with extra keywords & better coverage
+  window.getBotResponse = function(userMessage) {
+    let msg = userMessage.toLowerCase().trim();
+    
+    // ----- helper to check multiple phrases -----
+    const containsAny = (arr) => arr.some(term => msg.includes(term));
+    
+    // Belly fat
+    if (containsAny(["belly fat", "lose belly", "stomach fat", "lower belly", "love handles"])) {
+      return "🎯 To lose belly fat: calorie deficit + strength training (squats, deadlifts) + high protein + fiber + sleep. Spot reduction doesn't work. Core exercises like planks & leg raises strengthen but fat loss is systemic!";
+    }
+    
+    // Protein sources
+    if (containsAny(["protein source", "best protein", "high protein", "vegan protein", "plant protein"])) {
+      return "🍗 Top protein picks: animal sources (chicken, fish, eggs, dairy) & plant sources (tofu, tempeh, edamame, lentils, chickpeas, seitan). For vegans: combine legumes with grains for complete amino acids!";
+    }
+    
+    // Home workout
+    if (containsAny(["home workout", "workout at home", "no equipment", "bodyweight", "apartment workout"])) {
+      return "🏠 No-equipment home routine: 3 rounds of: 12 squats, 10 push-ups (knee if needed), 12 lunges each leg, 20 sec mountain climbers, 45 sec plank, 10 glute bridges. Rest 45s. Do 3-4x weekly. Add a backpack with books for weight!";
+    }
+    
+    // Post workout meal
+    if (containsAny(["post-workout", "after workout", "post workout meal", "recovery meal", "what to eat after"])) {
+      return "🥗 Post-workout (anabolic window): fast-digesting protein + carbs. Examples: whey shake + banana, chocolate milk, chicken & rice, eggs + oatmeal. Replenishes glycogen & repairs muscle.";
+    }
+    
+    // Motivation
+    if (containsAny(["motivation", "stay motivated", "lack motivation", "discipline", "how to keep going"])) {
+      return "🔥 Motivation fluctuates — build discipline: schedule workouts like meetings, track tiny wins, join fitness communities, use the '2-minute rule', and remind yourself why you started. Progress photos help!";
+    }
+    
+    // Weight loss
+    if (containsAny(["weight loss", "lose weight", "fat loss", "cutting", "slim down"])) {
+      return "⚖️ Healthy fat loss: moderate calorie deficit (300-500), prioritize protein & veggies, strength train to preserve muscle, walk 8-10k steps daily, 7-9h sleep. Avoid crash diets — slow loss is sustainable.";
+    }
+    
+    // Muscle building
+    if (containsAny(["gain muscle", "muscle building", "bulk", "hypertrophy", "get bigger"])) {
+      return "💪 Muscle growth requires progressive overload, surplus calories (moderate), 1.6-2.2g protein/kg, compound lifts & 7-9h sleep. Train each muscle group 2x/week. Consistency > intensity!";
+    }
+    
+    // Cardio
+    if (containsAny(["cardio", "running", "cycling", "swimming", "aerobic", "jogging"])) {
+      return "🏃 Cardio improves heart health & endurance. For fat loss: combine LISS (walking, incline walking) 3-4x week and HIIT (20 min sprints) 1-2x week. Don't skip strength training!";
+    }
+    
+    // Stretching / mobility
+    if (containsAny(["stretch", "flexibility", "mobility", "yoga", "stiffness"])) {
+      return "🧘 Daily mobility routine: 5-10 mins dynamic stretching before workout (leg swings, cat-cow), static stretching after (hamstring, quad, chest stretch). Yoga 2x/week improves flexibility & reduces injury risk.";
+    }
+    
+    // Hydration
+    if (containsAny(["water", "hydration", "drink water", "dehydration"])) {
+      return "💧 Stay hydrated: men ~3.7L, women ~2.7L total water (including food). Carry a bottle, drink before thirst hits. After workouts, add electrolytes if sweating heavily. Hydration boosts energy!";
+    }
+    
+    // Sleep / recovery
+    if (containsAny(["sleep", "recovery", "rest day", "overtraining"])) {
+      return "😴 Sleep is when muscle repair & growth hormone release happen. Aim for 7-9h. Active recovery: walking, light stretching, foam rolling. Schedule rest days — they make you stronger!";
+    }
+    
+    // Diet / nutrition / meal prep
+    if (containsAny(["healthy diet", "meal prep", "clean eating", "nutrition tips", "what to eat"])) {
+      return "🥦 Clean eating foundation: whole foods — lean protein, complex carbs (oats, quinoa, sweet potato), healthy fats (avocado, nuts, olive oil), and lots of colorful veggies. Meal prep on Sundays to stay consistent!";
+    }
+    
+    // Supplements
+    if (containsAny(["supplement", "whey", "creatine", "pre-workout", "bcaa"])) {
+      return "💊 Evidence-based supplements: whey protein (convenient), creatine monohydrate (strength gains), Vitamin D (if deficient), omega-3. Whole foods come first. Consult a doc before new supplements!";
+    }
+    
+    // Warmup / cooldown
+    if (containsAny(["warm up", "warmup", "cooldown", "cool down", "pre workout prep"])) {
+      return "🔥 Warm up: 5-10 mins light cardio (jumping jacks, jogging) + dynamic stretches (leg swings, torso twists). Cool down: slow walk + static stretching for 5 mins. Prevents injury & improves performance!";
+    }
+    
+    // greetings & thanks
+    if (containsAny(["hello", "hi", "hey", "good morning", "good evening"])) {
+      return "👋 Hello fitness friend! Ready to work toward your goals? Ask me about training, meals, or motivation! 💪";
+    }
+    
+    if (containsAny(["thank", "thanks", "appreciate", "helpful"])) {
+      return "❤️ You're welcome! I'm here to support you on your fitness journey. Let me know if you have more questions!";
+    }
+    
+    // general fallback
+    return "🤔 I can help with: belly fat, protein, home workouts, post-workout meals, motivation, weight loss, muscle gain, cardio, stretching, hydration, sleep & more! Try one of the quick buttons above or type your question. Let's get moving! 💪";
+  };
+  
+  // Make sure any existing reference uses updated function. All fine.
+</script>
+</body>
+</html>
